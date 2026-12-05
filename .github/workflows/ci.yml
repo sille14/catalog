@@ -54,6 +54,28 @@ jobs:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
+          if [ "$DOCKERHUB_USERNAME" != "fabju" ]; then
+            echo "ERROR: Incorrect Docker Hub username secret"
+            exit 1
+          fi
+
+          if [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "ERROR: Docker Hub token is missing"
+            exit 1
+          fi
+
+          if [[ "$DOCKERHUB_TOKEN" =~ [[:space:]] ]]; then
+            echo "ERROR: Token contains whitespace"
+            exit 1
+          fi
+
+          if [[ "$DOCKERHUB_TOKEN" != dckr_pat_* ]]; then
+            echo "ERROR: Unexpected personal access token format"
+            exit 1
+          fi
+
+          echo "Credential format checks passed"
+
           printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
 
       - name: Publish Docker image
